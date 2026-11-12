@@ -46,7 +46,7 @@ class MainActivity : Activity(), KanekiServer.Listener {
             C("Timeout (s)", "timeout", arg = true), C("Auto-rotate", "rotate_auto"), C("Lock portrait", "rotate_lock")
         ),
         "Network" to listOf(
-            C("WiFi on", "wifi_on"), C("WiFi off", "wifi_off", danger = true), C("Data on", "data_on"), C("Data off", "data_off")
+            C("WiFi on", "wifi_on"), C("WiFi off", "wifi_off", danger = true), C("Data on", "data_on"), C("Data off", "data_off"),
             C("BT on", "bt_on"), C("BT off", "bt_off"),
             C("Airplane on", "airplane_on", danger = true), C("Airplane off", "airplane_off"),
             C("Go wireless", "wireless"), C("Connect IP", "connect", arg = true, pc = true)
@@ -106,7 +106,7 @@ class MainActivity : Activity(), KanekiServer.Listener {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
         }
         val tokenRow = LinearLayout(this)
-        tokenRow.addView(tokenBoxm LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        tokenRow.addView(tokenBox, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         tokenRow.addView(btn("Set token") {
             val t = tokenBox.text.toString().trim().ifBlank { "kaneki" }
             prefs.edit().putString("token", t).apply()
@@ -145,7 +145,7 @@ class MainActivity : Activity(), KanekiServer.Listener {
         val screen = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         screen.addView(ScrollView(this).apply { addView(root) }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         screen.addView(logScroll, LinearLayout.LayoutParams(MATCH_PARENT, dp(170)))
-        screen.setOnApplyWindowInsetsLinear { v, ins -> 
+        screen.setOnApplyWindowInsetsListener { v, ins ->
             if (Build.VERSION.SDK_INT >= 35) {
                 val b = ins.getInsets(WindowInsets.Type.systemBars())
                 v.setPadding(b.left, b.top, b.right, b.bottom)
@@ -173,9 +173,10 @@ class MainActivity : Activity(), KanekiServer.Listener {
     }
     override fun onDestroy() {
         if (KanekiServer.listener === this) KanekiServer.listener = null
-        super.onDestroy
+        super.onDestroy()
     }
-    override fun onDevices() = runOnUiThread {
+    override fun onDevices() = runOnUiThread { renderDevices() }
+    override fun onLog() = runOnUiThread {
         logView.text = KanekiServer.logText()
         logScroll.post { logScroll.scrollTo(0, logView.height) }
     }
@@ -197,7 +198,7 @@ class MainActivity : Activity(), KanekiServer.Listener {
                 text  = "${d.model} . ${d.serial.takeLast(8)} . $bat . ${d.state} . ${d.pc.name}"
                 isChecked = allMode || k in selected
                 isEnabled = !allMode
-                setOnCheckedChangedListener { _, on -> if (on) selected.add(k) else selected.remove(k) }
+                setOnCheckedChangeListener { _, on -> if (on) selected.add(k) else selected.remove(k) }
             })
         }
     }
@@ -239,10 +240,10 @@ class MainActivity : Activity(), KanekiServer.Listener {
     private fun localIps(): String = try {
         NetworkInterface.getNetworkInterfaces().toList()
             .filter { it.isUp && !it.isLoopback }
-            .floatMap { ni -> ni.inetAddresses.toList().filterIsInstance<Inet4Address>().map {  "${it.hostAddress} (${ni.name})" } }
+            .flatMap { ni -> ni.inetAddresses.toList().filterIsInstance<Inet4Address>().map {  "${it.hostAddress} (${ni.name})" } }
             .joinToString("   ").ifEmpty {  "no network" }
     } catch (e: Exception) { "?" }
-    private fun dp(v: int) = (v * resources.displayMetrics.density + 0.5f).toInt()
+    private fun dp(v: Int) = (v * resources.displayMetrics.density + 0.5f).toInt()
     private fun header(t: String) = TextView(this).apply {
         text = t; textSize = 14f; setTypeface(typeface, Typeface.BOLD); setPadding(0, dp(14), 0, dp(4))
     }

@@ -35,14 +35,14 @@ object KanekiServer {
     const val VERSION = "1.0.0"
     private const val GITHUB_REPO = "kaneki654/kanekiControllV2"
     interface Listener { fun onDevices(); fun onLog() }
-    @volatile var token = "kaneki"
-    @volatile var listener: Listener? = null
-    val pcs = CopyWriteArrayList<PcConn>()
+    @Volatile var token = "kaneki"
+    @Volatile var listener: Listener? = null
+    val pcs = CopyOnWriteArrayList<PcConn>()
     private val logs = ArrayDeque<String>()
     private val nextId = AtomicInteger(1)
     private val io = Executors.newSingleThreadExecutor()
     private val rng = SecureRandom()
-    @Volatile private val running = false
+    @Volatile private var running = false
     fun start(tok: String) {
         token = tok.ifBlank { "kaneki" }
         if (running) return
@@ -79,7 +79,7 @@ object KanekiServer {
     }
     private fun acceptLoop() {
         try {
-            ServersSocket().use { ss -> 
+            ServerSocket().use { ss ->
                 ss.reuseAddress = true
                 ss.bind(InetSocketAddress(PORT))
                 log("Server listening on TCP $PORT")
@@ -103,7 +103,7 @@ object KanekiServer {
             val nonce = randHex()
             pc.send(JSONObject().put("t", "challenge").put("nonce", nonce))
             val auth = JSONObject(reader.readLine() ?: return)
-            if (auth.opString("t") != "auth" || !safeEq(auth.optString("mac"), hmac(nonce))) {
+            if (auth.optString("t") != "auth" || !safeEq(auth.optString("mac"), hmac(nonce))) {
                 log("x Rejected ${pc.ip}: wrong token")
                 return
             }
@@ -158,7 +158,7 @@ object KanekiServer {
             DatagramSocket().use { ds -> 
                 ds.broadcast = true
                 while (running) {
-                    for (addr in broadcastAddrs()) {
+                    for (addr in broadcastAddr()) {
                         try { ds.send(DatagramPacket(payload, payload.size, addr, BEACON_PORT)) } catch  (_: Exception ) {}
                     }
                     pcs.forEach { it.send(ping) }

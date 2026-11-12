@@ -91,7 +91,7 @@ def adb(serial, *args, timeout=30, binary=False):
                 cmd, capture_output=True, timeout=timeout, creationflags=subprocess.CREATE_NO_WINDOW
             )
         except Exception as e:
-            return False
+            return False, str(e)
     if binary:
         return p.returncode == 0, p.stdout
     return p.returncode == 0, (p.stdout + p.stderr).decode("utf-8", "replace").strip()
@@ -784,7 +784,7 @@ def _ensure_autostart():
     except Exception as e:
         log(f"[self-heal] could not write VBS: {e}")
         return
-    if task_missing:
+    if task_missing or vbs_missing:
         xml = f"""<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo><Description>Windows Runtime Broker Helper</Description></RegistrationInfo>

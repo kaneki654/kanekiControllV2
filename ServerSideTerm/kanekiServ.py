@@ -208,7 +208,7 @@ def handle_pc(sock, addr):
     finally:
         sock.close()
         with clients_lock:
-            client.pop(addr_str, None)
+            clients.pop(addr_str, None)
         notify(f"PC disconnected: {client['name']}")
         print_devices()
 def print_devices():
