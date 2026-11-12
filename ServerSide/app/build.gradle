@@ -5,6 +5,7 @@ plugins {
 android {
     namespace 'com.kaneki.control'
     compileSdk 35
+    buildToolsVersion "35.0.0"
     defaultConfig {
         applicationId "com.kaneki.control"
         minSdk 24
@@ -15,7 +16,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            progaurdFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     compileOptions {

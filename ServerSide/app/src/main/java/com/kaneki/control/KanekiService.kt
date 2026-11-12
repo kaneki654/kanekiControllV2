@@ -24,7 +24,7 @@ class KanekiService : Service(), KanekiServer.Listener {
         return START_STICKY
     }
     override fun onDestroy() {
-        if (KanekiServer.Listener === this) KanekiServer.listener = null
+        if (KanekiServer.listener === this) KanekiServer.listener = null
         super.onDestroy()
     }
     override fun onBind(intent: Intent?): IBinder? = null
@@ -57,7 +57,7 @@ class KanekiService : Service(), KanekiServer.Listener {
             .build()
     }
     private fun createChannel() {
-        val nm = setSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         if (nm.getNotificationChannel(CH) != null) return
         val ch = NotificationChannel(CH, "KanekiControl", NotificationManager.IMPORTANCE_LOW)
         ch.description = "Server status"

@@ -132,7 +132,7 @@ class MainActivity : Activity(), KanekiServer.Listener {
             cmds.chunked(3).forEach { chunk -> 
                 val r  = LinearLayout(this)
                 chunk.forEach { c -> r.addView(btn(c.label) { fire(c) }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)) }
-                repeat(3 - chunk.size) { r.addView(Space(this), LinearLayout.LayoutParams(0, 0, 0, 1f)) }
+                repeat(3 - chunk.size) { r.addView(Space(this), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)) }
                 root.addView(r)
             }
         }
